@@ -24,14 +24,16 @@
         </ul>
         <div class="actions-toolbar">
             <div class="primary" style="margin-left: 5px;margin-right: 5px;">
+                <!-- ko if: window.ssoData && window.ssoData.ssoUrl -->
                 <a style="margin-right: 13px;" data-bind="attr: {
-                    href: window.ssoData.ssoUrl + 
-                        (window.ssoData.ssoUrl.indexOf('?') > -1 ? '&': '?') + 
-                        'guestcheckout=1' + 
+                    href: window.ssoData.ssoUrl +
+                        (window.ssoData.ssoUrl.indexOf('?') > -1 ? '&': '?') +
+                        'guestcheckout=1' +
                         '&from_popup=1'
                 }" class="action action-register primary">
                     <span data-bind="text: window.ssoData.ssoButtonText"></span>
                 </a>
+                <!-- /ko -->
                 <a class="action action-register primary" data-bind="attr: {href: registerUrl}">
                     <span data-bind="i18n: 'Create an Account'"></span>
                 </a>

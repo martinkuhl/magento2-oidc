@@ -5,7 +5,11 @@
           <referenceContainer name="head.additional">
             <block class="M2Oidc\OAuth\Block\OAuth"
                    name="m2oidc.oauth.sso.data"
-                   template="M2Oidc_OAuth::authentication_popup_data.phtml"/>
+                   template="M2Oidc_OAuth::authentication_popup_data.phtml">
+                <arguments>
+                    <argument name="oidc_visibility" xsi:type="object">M2Oidc\OAuth\ViewModel\OidcLoginVisibility</argument>
+                </arguments>
+            </block>
         </referenceContainer>
         <referenceBlock name="authentication-popup">
 <action method="setTemplate">

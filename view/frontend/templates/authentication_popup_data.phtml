@@ -5,13 +5,15 @@ $oidcVisibility = $block->getData('oidc_visibility');
 ?>
 <?php if ($oidcVisibility && $oidcVisibility->isCustomerButtonVisible()): ?>
 <script>
+    // Set synchronously (not on DOMContentLoaded) so the Knockout authentication
+    // popup template can read it as soon as RequireJS renders the component.
+    window.ssoData = {
+        ssoUrl: "<?= $escaper->escapeJsQuote($block->getSPInitiatedUrl(null, $block->getAppName())) ?>",
+        ssoButtonText: "<?= $escaper->escapeJsQuote($block->getSSOButtonText()) ?>"
+    };
+
     document.addEventListener('DOMContentLoaded', function() {
         'use strict';
-
-        window.ssoData = {
-            ssoUrl: "<?= $escaper->escapeJsQuote($block->getSPInitiatedUrl(null, $block->getAppName())) ?>",
-            ssoButtonText: "<?= $escaper->escapeJsQuote($block->getSSOButtonText()) ?>"
-        };
 
         document.addEventListener('click', function(e) {
             if (e.target && (
