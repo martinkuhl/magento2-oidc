@@ -7,7 +7,6 @@ namespace M2Oidc\OAuth\Block\Adminhtml\Provider\Edit\Tab;
 use Magento\Backend\Block\Template;
 use Magento\Backend\Block\Template\Context;
 use Magento\Backend\Block\Widget\Tab\TabInterface;
-use Magento\Framework\Phrase;
 use Magento\Framework\Registry;
 use M2Oidc\OAuth\Model\ResourceModel\M2OidcOauthClientApps\CollectionFactory;
 use M2Oidc\OAuth\Model\ResourceModel\UserProvider as UserProviderResource;
@@ -94,18 +93,18 @@ class LoginOptions extends Template implements TabInterface
      * Return the tab label.
      */
     #[\Override]
-    public function getTabLabel(): Phrase|string
+    public function getTabLabel(): string
     {
-        return __('Login Options');
+        return __('Login Options')->render();
     }
 
     /**
      * Return the tab title.
      */
     #[\Override]
-    public function getTabTitle(): Phrase|string
+    public function getTabTitle(): string
     {
-        return __('Login Options');
+        return __('Login Options')->render();
     }
 
     /**

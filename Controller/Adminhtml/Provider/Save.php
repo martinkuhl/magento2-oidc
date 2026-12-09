@@ -109,7 +109,7 @@ class Save extends Action implements HttpPostActionInterface
         /** @var \Magento\Framework\App\Request\Http $request */
         $request = $this->getRequest();
         $data = $request->getPostValue();
-        if (!$data) {
+        if (!is_array($data) || $data === []) {
             return $this->resultRedirectFactory->create()->setPath('*/*/index');
         }
 

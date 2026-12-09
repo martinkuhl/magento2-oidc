@@ -7,7 +7,6 @@ namespace M2Oidc\OAuth\Block\Adminhtml\Provider;
 use Magento\Backend\Block\Widget\Context;
 use Magento\Backend\Block\Widget\Form\Container;
 use Magento\Framework\Data\Form\FormKey;
-use Magento\Framework\Phrase;
 use Magento\Framework\Registry;
 use Magento\Store\Model\StoreManagerInterface;
 use M2Oidc\OAuth\Helper\OAuthConstants;
@@ -159,16 +158,16 @@ class Edit extends Container
      * Return the page header text.
      */
     #[\Override]
-    public function getHeaderText(): Phrase|string
+    public function getHeaderText(): string
     {
         $provider = $this->registry->registry('current_oidc_provider');
 
         if ($provider && $provider->getId()) {
             $name = (string) ($provider->getData('display_name') ?: $provider->getData('app_name'));
-            return __("Edit Provider '%1'", $this->escapeHtml($name));
+            return __("Edit Provider '%1'", $this->escapeHtml($name))->render();
         }
 
-        return __('New OIDC Provider');
+        return __('New OIDC Provider')->render();
     }
 
     /**

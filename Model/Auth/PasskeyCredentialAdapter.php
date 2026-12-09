@@ -202,7 +202,10 @@ class PasskeyCredentialAdapter implements StorageInterface
     {
         $this->restoreDependencies();
 
-        if (!$this->userResource instanceof \Magento\User\Model\ResourceModel\User) {
+        // Local copy: authenticate() is a method call, so Psalm cannot keep the
+        // instanceof narrowing of the property across it.
+        $userResource = $this->userResource;
+        if (!$userResource instanceof \Magento\User\Model\ResourceModel\User) {
             throw new \RuntimeException('PasskeyCredentialAdapter: userResource dependency not available');
         }
 
@@ -210,7 +213,7 @@ class PasskeyCredentialAdapter implements StorageInterface
             if (!$this->user instanceof \Magento\User\Model\User) {
                 throw new \RuntimeException('PasskeyCredentialAdapter: User not loaded after authentication');
             }
-            $this->userResource->recordLogin($this->user);
+            $userResource->recordLogin($this->user);
             $this->log("Login recorded for user ID: " . $this->user->getId());
             $this->reload();
         }

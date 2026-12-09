@@ -96,7 +96,7 @@ class SlidingWindowStrategy implements StrategyInterface
     private function isAllowedRedis(\Credis_Client $client, string $identifier): bool
     {
         $key = self::SORTED_SET_PREFIX . hash('sha256', $identifier);
-        microtime(true);
+        $now = microtime(true);
 
         try {
             // Remove entries outside the window, then count + add + expire atomically
@@ -116,11 +116,21 @@ redis.call('ZADD', key, now, now)
 redis.call('EXPIRE', key, ttl)
 return 1
 LUA;
+            // Credis_Client::eval($script, $keys, $args) — ARGV[1..4] must be passed
+            // explicitly; without them every tonumber(ARGV[n]) is nil, the script
+            // errors, and every call silently drops to the non-atomic fallback.
             $result = $client->eval(
                 $lua,
-                $key
+                [$key],
+                [
+                    $now,
+                    $now - (float) self::WINDOW_SECONDS,
+                    self::MAX_ATTEMPTS,
+                    self::WINDOW_SECONDS + 1,
+                ]
             );
-            return (int) $result === 1;
+            // Credis types eval() as also returning Credis_Client (pipeline mode, unused here).
+            return (\is_int($result) || \is_string($result)) && (int) $result === 1;
         } catch (\Throwable) {
             // Redis unavailable — fall through to the non-atomic fallback
             return $this->isAllowedFallback($identifier);

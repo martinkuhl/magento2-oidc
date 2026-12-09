@@ -7,6 +7,13 @@ use Rector\Config\RectorConfig;
 use Rector\Set\ValueObject\SetList;
 use Rector\ValueObject\PhpVersion;
 
+// Rector 2.x removed the single-version SetList::PHP_81/PHP_82 constants and only
+// offers cumulative "up to" sets (withPhpSets()), which would also pull in every
+// PHP 5.3-8.0 rule. Reference the single-version set files from Rector's own
+// install directory instead, so exactly the same rules as before are applied.
+$rectorPhpSetDir = dirname((string) (new \ReflectionClass(SetList::class))->getFileName(), 4)
+    . '/config/set';
+
 return RectorConfig::configure()
     ->withPaths([
         __DIR__ . '/../Block',
@@ -26,8 +33,8 @@ return RectorConfig::configure()
         SetList::TYPE_DECLARATION,
         SetList::DEAD_CODE,
         // PHP 8.1+ Features nutzen
-        SetList::PHP_81,
-        SetList::PHP_82,
+        $rectorPhpSetDir . '/php81.php',
+        $rectorPhpSetDir . '/php82.php',
     ])
     ->withRules([
         // Magento-spezifische Rector-Regel aus magento-coding-standard
@@ -44,10 +51,6 @@ return RectorConfig::configure()
         // Psalm requires explicit (string) casts in concatenation for type safety;
         // removing them would break Psalm strict type analysis
         \Rector\DeadCode\Rector\Concat\RemoveConcatAutocastRector::class,
-        // Properties like $scopeConfig, $messageManager, $resultRedirectFactory are
-        // inherited from Magento Framework base classes (AbstractHelper, Action, etc.)
-        // and are not dynamic. Rector cannot resolve cross-package inheritance.
-        \Rector\CodeQuality\Rector\Class_\CompleteDynamicPropertiesRector::class,
         // OidcCredentialAdapter / PasskeyCredentialAdapter implement __serialize()/
         // __unserialize() because they're stored in the PHP session; __unserialize()
         // is reached via PHP's native unserialize(), which bypasses __construct()

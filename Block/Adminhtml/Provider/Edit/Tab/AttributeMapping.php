@@ -9,7 +9,6 @@ use Magento\Backend\Block\Template;
 use Magento\Backend\Block\Template\Context;
 use Magento\Backend\Block\Widget\Tab\TabInterface;
 use Magento\Customer\Model\ResourceModel\Group\CollectionFactory as GroupCollectionFactory;
-use Magento\Framework\Phrase;
 use Magento\Framework\Registry;
 use M2Oidc\OAuth\Helper\OAuthConstants;
 use M2Oidc\OAuth\Helper\OAuthUtility;
@@ -223,18 +222,18 @@ class AttributeMapping extends Template implements TabInterface
      * Return the tab label.
      */
     #[\Override]
-    public function getTabLabel(): Phrase|string
+    public function getTabLabel(): string
     {
-        return __('Attribute Mapping');
+        return __('Attribute Mapping')->render();
     }
 
     /**
      * Return the tab title.
      */
     #[\Override]
-    public function getTabTitle(): Phrase|string
+    public function getTabTitle(): string
     {
-        return __('Attribute Mapping');
+        return __('Attribute Mapping')->render();
     }
 
     /**

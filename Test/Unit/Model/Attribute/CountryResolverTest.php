@@ -217,8 +217,10 @@ class CountryResolverTest extends TestCase
         $this->countryCollectionFactory->expects($this->once())->method('create')->willReturn($collection);
 
         $resolver = $this->makeResolver();
-        $this->assertSame('DE', $resolver->resolve('DEU'));
-        $this->assertSame('DE', $resolver->resolve('DEU'));
+        $first  = $resolver->resolve('DEU');
+        $second = $resolver->resolve('DEU');
+        $this->assertSame('DE', $first);
+        $this->assertSame('DE', $second);
     }
 
     public function testResolveMemoizationIsCaseInsensitiveByKey(): void

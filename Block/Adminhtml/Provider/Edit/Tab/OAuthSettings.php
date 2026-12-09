@@ -7,7 +7,6 @@ namespace M2Oidc\OAuth\Block\Adminhtml\Provider\Edit\Tab;
 use Magento\Backend\Block\Template;
 use Magento\Backend\Block\Template\Context;
 use Magento\Backend\Block\Widget\Tab\TabInterface;
-use Magento\Framework\Phrase;
 use Magento\Framework\Registry;
 
 /**
@@ -50,18 +49,18 @@ class OAuthSettings extends Template implements TabInterface
      * @inheritDoc
      */
     #[\Override]
-    public function getTabLabel(): Phrase|string
+    public function getTabLabel(): string
     {
-        return __('OAuth Settings');
+        return __('OAuth Settings')->render();
     }
 
     /**
      * @inheritDoc
      */
     #[\Override]
-    public function getTabTitle(): Phrase|string
+    public function getTabTitle(): string
     {
-        return __('OAuth Settings');
+        return __('OAuth Settings')->render();
     }
 
     /**

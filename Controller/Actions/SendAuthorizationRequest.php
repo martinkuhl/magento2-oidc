@@ -105,7 +105,8 @@ class SendAuthorizationRequest extends BaseAction
         // early to get the correct numeric ID for embedding in the relay state.
         // Without this, encodeRelayState() emits no 'p' key and ReadAuthorizationResponse
         // cannot reconstruct the provider context, causing provider_id=0 throughout the chain.
-        if ($providerId === 0 && !empty($app_name) && $earlyProviderDetails === null) {
+        // ($earlyProviderDetails is always still null here: the block above only runs for $providerId > 0.)
+        if ($providerId === 0 && !empty($app_name)) {
             $earlyProviderDetails = $this->oauthUtility->getClientDetailsByAppName($app_name);
             if ($earlyProviderDetails !== null) {
                 $providerId = (int) ($earlyProviderDetails['id'] ?? 0);

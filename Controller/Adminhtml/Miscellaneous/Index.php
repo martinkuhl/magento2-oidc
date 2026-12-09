@@ -123,9 +123,9 @@ class Index extends BaseAdminAction implements HttpPostActionInterface, HttpGetA
                     $this->oauthUtility->flushCache();
                     $this->messageManager->addSuccessMessage(OAuthMessages::SETTINGS_SAVED);
                     $this->oauthUtility->reinitConfig();
-                    if ($debug_log_on == '1') {
+                    if ($debug_log_on === 1) {
                         $this->oauthUtility->setStoreConfig(OAuthConstants::LOG_FILE_TIME, $log_file_time);
-                    } elseif ($debug_log_on == '0' && $this->oauthUtility->isCustomLogExist()) {
+                    } elseif ($this->oauthUtility->isCustomLogExist()) {
                         $this->oauthUtility->setStoreConfig(OAuthConstants::LOG_FILE_TIME, null);
                         $this->oauthUtility->deleteCustomLogFile();
                     }
