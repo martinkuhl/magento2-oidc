@@ -6,10 +6,12 @@ namespace M2Oidc\OAuth\Controller\Actions\Passkey;
 
 use Magento\Framework\App\Action\Context;
 use Magento\Framework\App\Action\HttpPostActionInterface;
+use Magento\Framework\App\CsrfAwareActionInterface;
 use Magento\Framework\Controller\Result\JsonFactory;
 use M2Oidc\OAuth\Controller\Actions\BaseAction;
 use M2Oidc\OAuth\Helper\OAuthUtility;
 use M2Oidc\OAuth\Model\Passkey\PasskeyAuthenticationService;
+use M2Oidc\OAuth\Model\Passkey\PasskeyJsonCsrfTrait;
 use M2Oidc\OAuth\Model\Security\OidcRateLimiter;
 
 /**
@@ -17,8 +19,10 @@ use M2Oidc\OAuth\Model\Security\OidcRateLimiter;
  * usernameless customer login. allowCredentials is always empty — the
  * browser resolves the matching discoverable credential itself.
  */
-class LoginOptions extends BaseAction implements HttpPostActionInterface
+class LoginOptions extends BaseAction implements HttpPostActionInterface, CsrfAwareActionInterface
 {
+    use PasskeyJsonCsrfTrait;
+
     /**
      * @param Context                      $context
      * @param OAuthUtility                 $oauthUtility

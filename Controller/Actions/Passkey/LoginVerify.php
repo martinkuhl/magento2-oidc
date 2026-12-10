@@ -7,6 +7,7 @@ namespace M2Oidc\OAuth\Controller\Actions\Passkey;
 use Magento\Customer\Api\CustomerRepositoryInterface;
 use Magento\Framework\App\Action\Context;
 use Magento\Framework\App\Action\HttpPostActionInterface;
+use Magento\Framework\App\CsrfAwareActionInterface;
 use Magento\Framework\Controller\Result\JsonFactory;
 use Magento\Framework\Exception\NoSuchEntityException;
 use Magento\Framework\Stdlib\Cookie\CookieMetadataFactory;
@@ -15,6 +16,7 @@ use M2Oidc\OAuth\Controller\Actions\BaseAction;
 use M2Oidc\OAuth\Helper\OAuthUtility;
 use M2Oidc\OAuth\Helper\PasskeySecurityHelper;
 use M2Oidc\OAuth\Model\Passkey\PasskeyAuthenticationService;
+use M2Oidc\OAuth\Model\Passkey\PasskeyJsonCsrfTrait;
 use M2Oidc\OAuth\Model\Security\OidcRateLimiter;
 
 /**
@@ -24,8 +26,10 @@ use M2Oidc\OAuth\Model\Security\OidcRateLimiter;
  * CustomerOidcCallback use for OIDC, so CustomerSession::setCustomerAsLoggedIn()
  * runs outside this AJAX request's context.
  */
-class LoginVerify extends BaseAction implements HttpPostActionInterface
+class LoginVerify extends BaseAction implements HttpPostActionInterface, CsrfAwareActionInterface
 {
+    use PasskeyJsonCsrfTrait;
+
     /**
      * @param Context                      $context
      * @param OAuthUtility                 $oauthUtility

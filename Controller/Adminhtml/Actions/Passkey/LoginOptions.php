@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace M2Oidc\OAuth\Controller\Adminhtml\Actions\Passkey;
 
 use Magento\Framework\App\Action\HttpPostActionInterface;
+use Magento\Framework\App\CsrfAwareActionInterface;
 use Magento\Framework\App\ActionInterface;
 use Magento\Framework\App\RequestInterface;
 use Magento\Framework\Controller\Result\JsonFactory;
@@ -12,6 +13,7 @@ use Magento\User\Model\ResourceModel\User\CollectionFactory as UserCollectionFac
 use M2Oidc\OAuth\Helper\OAuthUtility;
 use M2Oidc\OAuth\Model\ResourceModel\PasskeyCredentialRepository;
 use M2Oidc\OAuth\Model\Passkey\PasskeyAuthenticationService;
+use M2Oidc\OAuth\Model\Passkey\PasskeyJsonCsrfTrait;
 use M2Oidc\OAuth\Model\Security\OidcRateLimiter;
 
 /**
@@ -23,8 +25,10 @@ use M2Oidc\OAuth\Model\Security\OidcRateLimiter;
  * controller intentionally does NOT extend Backend\App\Action so it can be
  * reached before any admin session exists, mirroring Oidccallback.php.
  */
-class LoginOptions implements ActionInterface, HttpPostActionInterface
+class LoginOptions implements ActionInterface, HttpPostActionInterface, CsrfAwareActionInterface
 {
+    use PasskeyJsonCsrfTrait;
+
     /**
      * @param RequestInterface              $request
      * @param JsonFactory                   $jsonFactory

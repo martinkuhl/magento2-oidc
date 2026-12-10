@@ -7,6 +7,7 @@ namespace M2Oidc\OAuth\Controller\Adminhtml\Actions\Passkey;
 use Magento\Backend\Model\Auth;
 use Magento\Backend\Model\UrlInterface as BackendUrlInterface;
 use Magento\Framework\App\Action\HttpPostActionInterface;
+use Magento\Framework\App\CsrfAwareActionInterface;
 use Magento\Framework\App\ActionInterface;
 use Magento\Framework\App\Config\ScopeConfigInterface;
 use Magento\Framework\App\RequestInterface;
@@ -17,6 +18,7 @@ use Magento\User\Model\ResourceModel\User\CollectionFactory as UserCollectionFac
 use M2Oidc\OAuth\Helper\OAuthUtility;
 use M2Oidc\OAuth\Helper\PasskeySecurityHelper;
 use M2Oidc\OAuth\Model\Passkey\PasskeyAuthenticationService;
+use M2Oidc\OAuth\Model\Passkey\PasskeyJsonCsrfTrait;
 use M2Oidc\OAuth\Model\Security\OidcRateLimiter;
 use M2Oidc\OAuth\Model\Service\PasskeySessionService;
 
@@ -26,8 +28,10 @@ use M2Oidc\OAuth\Model\Service\PasskeySessionService;
  * bridging logic, but is AJAX-driven (JSON in/out) rather than redirect-driven,
  * and does not extend Backend\App\Action so it can be reached pre-auth.
  */
-class LoginVerify implements ActionInterface, HttpPostActionInterface
+class LoginVerify implements ActionInterface, HttpPostActionInterface, CsrfAwareActionInterface
 {
+    use PasskeyJsonCsrfTrait;
+
     /**
      * @param RequestInterface              $request
      * @param JsonFactory                   $jsonFactory

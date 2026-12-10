@@ -21,6 +21,14 @@ if (!$block->isEnabledForCustomer()) {
         var loginVerifyUrl = <?= /* @noEscape */ json_encode($block->getLoginVerifyUrl()) ?>;
         var formKey = <?= /* @noEscape */ json_encode($block->getFormKey()) ?>;
 
+        var messages = {
+            sessionExpired: '<?= $escaper->escapeJs(
+                __('Your session has expired. Please reload the page and try again.')
+            ) ?>',
+            unableToStart: '<?= $escaper->escapeJs(__('Unable to start passkey login.')) ?>',
+            generic: '<?= $escaper->escapeJs(__('Passkey login failed. Please try again.')) ?>'
+        };
+
         document.addEventListener('DOMContentLoaded', function () {
             var wrapper = document.getElementById('mo-passkey-customer-login-wrapper');
             var btn = document.getElementById('mo-passkey-customer-login-btn');
@@ -40,6 +48,26 @@ if (!$block->isEnabledForCustomer()) {
                 errorBox.style.display = '';
             }
 
+            function readJson(response) {
+                return response.text().then(function (text) {
+                    var data = null;
+                    try {
+                        data = text ? JSON.parse(text) : null;
+                    } catch (e) {
+                        data = null;
+                    }
+                    if (data && typeof data === 'object') {
+                        return data;
+                    }
+                    // Empty/non-JSON body: Magento rejected the request before our
+                    // controller ran (typically an expired session / form key).
+                    if ([400, 401, 403].indexOf(response.status) !== -1 || response.redirected) {
+                        throw new Error(messages.sessionExpired);
+                    }
+                    throw new Error(messages.generic);
+                });
+            }
+
             btn.addEventListener('click', function () {
                 errorBox.style.display = 'none';
                 btn.disabled = true;
@@ -53,10 +81,10 @@ if (!$block->isEnabledForCustomer()) {
                     credentials: 'same-origin',
                     headers: { 'X-Requested-With': 'XMLHttpRequest' }
                 })
-                    .then(function (response) { return response.json(); })
+                    .then(readJson)
                     .then(function (data) {
                         if (!data.success) {
-                            throw new Error(data.error || 'Unable to start passkey login.');
+                            throw new Error(data.error || messages.unableToStart);
                         }
                         var options = PublicKeyCredential.parseRequestOptionsFromJSON(data.options);
                         var getOptions = { publicKey: options, mediation: 'optional' };
@@ -73,7 +101,7 @@ if (!$block->isEnabledForCustomer()) {
                                 credentials: 'same-origin',
                                 headers: { 'X-Requested-With': 'XMLHttpRequest' }
                             })
-                                .then(function (response) { return response.json(); });
+                                .then(readJson);
                         });
                     })
                     .then(function (result) {
@@ -81,7 +109,7 @@ if (!$block->isEnabledForCustomer()) {
                             window.location.href = result.redirectUrl;
                             return;
                         }
-                        showError(result.error || 'Passkey login failed.');
+                        showError(result.error || messages.generic);
                         btn.disabled = false;
                     })
                     .catch(function (err) {
@@ -89,7 +117,7 @@ if (!$block->isEnabledForCustomer()) {
                         if (err && err.name === 'NotAllowedError') {
                             return; // user dismissed the browser prompt
                         }
-                        showError(err && err.message ? err.message : 'Passkey login failed.');
+                        showError(err && err.message ? err.message : messages.generic);
                     });
             });
         });
