@@ -309,6 +309,12 @@ namespace Magento\Framework\App {
     {
     }
 
+    interface ActionInterface
+    {
+        /** @return \Magento\Framework\Controller\ResultInterface|ResponseInterface */
+        public function execute();
+    }
+
     interface CsrfAwareActionInterface
     {
         public function createCsrfValidationException(
@@ -362,6 +368,19 @@ namespace Magento\Framework\App {
         {
             return (string) $tableName;
         }
+    }
+}
+
+namespace Magento\Framework\App\Config {
+    interface ScopeConfigInterface
+    {
+        public const SCOPE_TYPE_DEFAULT = 'default';
+
+        /** @return mixed */
+        public function getValue($path, $scopeType = self::SCOPE_TYPE_DEFAULT, $scopeCode = null);
+
+        /** @return bool */
+        public function isSetFlag($path, $scopeType = self::SCOPE_TYPE_DEFAULT, $scopeCode = null);
     }
 }
 
@@ -556,8 +575,37 @@ namespace Magento\Framework\Model\ResourceModel\Db\Collection {
 // ─── Concrete Magento classes (directly mocked in tests) ─────────────────────
 
 namespace Magento\Framework\App\Request {
-    class InvalidRequestException extends \Exception
+    /** Mirrors core's constructor: the replacement result is the first argument, not a message. */
+    class InvalidRequestException extends \RuntimeException
     {
+        /** @var mixed */
+        private $replaceResult;
+
+        /** @var array<mixed>|null */
+        private ?array $messages;
+
+        /**
+         * @param mixed             $replaceResult
+         * @param array<mixed>|null $messages
+         */
+        public function __construct($replaceResult, ?array $messages = null)
+        {
+            parent::__construct('Invalid request received');
+            $this->replaceResult = $replaceResult;
+            $this->messages = $messages;
+        }
+
+        /** @return mixed */
+        public function getReplaceResult()
+        {
+            return $this->replaceResult;
+        }
+
+        /** @return array<mixed>|null */
+        public function getMessages(): ?array
+        {
+            return $this->messages;
+        }
     }
 
     class Http implements \Magento\Framework\App\RequestInterface
